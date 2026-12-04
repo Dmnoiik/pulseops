@@ -5,7 +5,6 @@ import { nextOrderId, readDb, writeDb } from '../store.ts';
 import type { Order, OrderStatus, Priority } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const VALID_STATUSES: OrderStatus[] = ['pending', 'in_progress', 'completed', 'cancelled'];
 const VALID_PRIORITIES: Priority[] = ['low', 'medium', 'high'];
@@ -88,7 +87,7 @@ router.get('/:id', (req, res) => {
   res.json({ data: order });
 });
 
-router.post('/', requireRole('admin', 'manager'), (req, res) => {
+router.post('/', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const customer = String(req.body?.customer ?? '').trim();
   const title = String(req.body?.title ?? '').trim();
   const status = String(req.body?.status ?? 'pending') as OrderStatus;
@@ -146,7 +145,7 @@ router.post('/', requireRole('admin', 'manager'), (req, res) => {
   res.status(201).json({ data: order });
 });
 
-router.patch('/:id', (req, res) => {
+router.patch('/:id', requireAuth, (req, res) => {
   const db = readDb();
   const index = db.orders.findIndex((o) => o.id === req.params.id);
   if (index === -1) {
@@ -227,7 +226,7 @@ router.patch('/:id', (req, res) => {
   res.json({ data: updated });
 });
 
-router.delete('/:id', requireRole('admin', 'manager'), (req, res) => {
+router.delete('/:id', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const db = readDb();
   const index = db.orders.findIndex((o) => o.id === req.params.id);
   if (index === -1) {

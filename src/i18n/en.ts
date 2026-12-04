@@ -90,6 +90,16 @@ export const en = {
   'auth.errNameMin': 'Full name must be at least 2 characters.',
   'auth.welcomeBack': 'Welcome back, {name}!',
   'auth.accountCreated': 'Account created. Welcome to PulseOps!',
+  'auth.browseReadOnly': 'Browse in read-only mode',
+
+  // Guest read-only mode
+  'guest.badge': 'Guest · Read-only',
+  'guest.name': 'Guest',
+  'guest.subtitle': 'Read-only preview',
+  'guest.bannerMessage': 'You are browsing in read-only mode. Sign in to create, edit, comment, or manage workspace records.',
+  'guest.signInToComment': 'Sign in to post comments on tasks.',
+  'guest.signInForProfile': 'Sign in to view and update your personal profile.',
+  'guest.signInForNotifications': 'Sign in to manage your personal notification preferences.',
 
   // Dashboard
   'dashboard.title': 'Operations Dashboard',

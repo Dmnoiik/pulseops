@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Bell, Building2, RotateCcw, Save, ShieldAlert, User as UserIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bell, Building2, Lock, LogIn, RotateCcw, Save, ShieldAlert, User as UserIcon } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -10,11 +11,11 @@ import type { CurrencyCode, LanguageCode, NotificationPreferences } from '../typ
 type SettingsTab = 'profile' | 'notifications' | 'workspace';
 
 export function SettingsPage() {
-  const { user, workspace, canEdit, isAdmin, setUserState, setWorkspaceState } = useAuth();
+  const { user, workspace, isAuthenticated, canEdit, isAdmin, setUserState, setWorkspaceState } = useAuth();
   const { t, lang, setLang } = useI18n();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [activeTab, setActiveTab] = useState<SettingsTab>(isAuthenticated ? 'profile' : 'workspace');
 
   // Profile form state
   const [name, setName] = useState(user?.name ?? '');
@@ -49,10 +50,14 @@ export function SettingsPage() {
     void api.settings
       .get()
       .then((res) => {
-        setName(res.profile.name);
-        setEmail(res.profile.email);
-        setJobTitle(res.profile.jobTitle);
-        setNotifications(res.notifications);
+        if (res.profile) {
+          setName(res.profile.name);
+          setEmail(res.profile.email);
+          setJobTitle(res.profile.jobTitle);
+        }
+        if (res.notifications) {
+          setNotifications(res.notifications);
+        }
         setCompanyName(res.workspace.companyName);
         setCurrency(res.workspace.currency);
         setDefaultTaxRate(String(res.workspace.defaultTaxRate));
@@ -212,121 +217,163 @@ export function SettingsPage() {
       </div>
 
       {/* Profile Tab */}
-      {activeTab === 'profile' && (
-        <form
-          onSubmit={handleSaveProfile}
-          className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
-        >
-          <h2 className="text-base font-semibold text-slate-900">{t('settings.profile.title')}</h2>
-          <p className="mt-1 text-sm text-slate-500">{t('settings.profile.subtitle')}</p>
+      {activeTab === 'profile' &&
+        (isAuthenticated ? (
+          <form
+            onSubmit={handleSaveProfile}
+            className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
+          >
+            <h2 className="text-base font-semibold text-slate-900">{t('settings.profile.title')}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t('settings.profile.subtitle')}</p>
 
-          <div className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="profile-name" className="mb-1 block text-sm font-medium text-slate-700">
-                {t('auth.fullName')}
-              </label>
-              <input
-                id="profile-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
+            <div className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="profile-name" className="mb-1 block text-sm font-medium text-slate-700">
+                  {t('auth.fullName')}
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="profile-email" className="mb-1 block text-sm font-medium text-slate-700">
+                  {t('auth.email')}
+                </label>
+                <input
+                  id="profile-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="profile-job" className="mb-1 block text-sm font-medium text-slate-700">
+                  {t('auth.jobTitle')}
+                </label>
+                <input
+                  id="profile-job"
+                  type="text"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="profile-email" className="mb-1 block text-sm font-medium text-slate-700">
-                {t('auth.email')}
-              </label>
-              <input
-                id="profile-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
+            <div className="mt-6 flex justify-end">
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                {savingProfile ? t('common.saving') : t('common.save')}
+              </button>
             </div>
-
-            <div>
-              <label htmlFor="profile-job" className="mb-1 block text-sm font-medium text-slate-700">
-                {t('auth.jobTitle')}
-              </label>
-              <input
-                id="profile-job"
-                type="text"
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
+          </form>
+        ) : (
+          <div className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <Lock className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">{t('settings.profile.title')}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t('guest.signInForProfile')}</p>
+                <Link
+                  to="/login"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                >
+                  <LogIn className="h-4 w-4" />
+                  {t('auth.signIn')}
+                </Link>
+              </div>
             </div>
           </div>
-
-          <div className="mt-6 flex justify-end">
-            <button
-              type="submit"
-              disabled={savingProfile}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" />
-              {savingProfile ? t('common.saving') : t('common.save')}
-            </button>
-          </div>
-        </form>
-      )}
+        ))}
 
       {/* Notifications Tab */}
-      {activeTab === 'notifications' && (
-        <form
-          onSubmit={handleSaveNotifications}
-          className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
-        >
-          <h2 className="text-base font-semibold text-slate-900">
-            {t('settings.notifications.title')}
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">{t('settings.notifications.subtitle')}</p>
+      {activeTab === 'notifications' &&
+        (isAuthenticated ? (
+          <form
+            onSubmit={handleSaveNotifications}
+            className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
+          >
+            <h2 className="text-base font-semibold text-slate-900">
+              {t('settings.notifications.title')}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">{t('settings.notifications.subtitle')}</p>
 
-          <div className="mt-5 divide-y divide-slate-200">
-            {notificationItems.map(({ key, title, desc }) => {
-              const checked = notifications[key];
-              return (
-                <div key={key} className="flex items-center justify-between gap-4 py-4">
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{title}</p>
-                    <p className="text-xs text-slate-500">{desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={checked}
-                    aria-label={title}
-                    onClick={() => toggleNotification(key)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                      checked ? 'bg-indigo-600' : 'bg-slate-200'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
-                        checked ? 'translate-x-5' : 'translate-x-0'
+            <div className="mt-5 divide-y divide-slate-200">
+              {notificationItems.map(({ key, title, desc }) => {
+                const checked = notifications[key];
+                return (
+                  <div key={key} className="flex items-center justify-between gap-4 py-4">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">{title}</p>
+                      <p className="text-xs text-slate-500">{desc}</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={checked}
+                      aria-label={title}
+                      onClick={() => toggleNotification(key)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                        checked ? 'bg-indigo-600' : 'bg-slate-200'
                       }`}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
+                          checked ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
 
-          <div className="mt-6 flex justify-end">
-            <button
-              type="submit"
-              disabled={savingNotifications}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" />
-              {savingNotifications ? t('common.saving') : t('common.save')}
-            </button>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="submit"
+                disabled={savingNotifications}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                {savingNotifications ? t('common.saving') : t('common.save')}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <Lock className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  {t('settings.notifications.title')}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">{t('guest.signInForNotifications')}</p>
+                <Link
+                  to="/login"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                >
+                  <LogIn className="h-4 w-4" />
+                  {t('auth.signIn')}
+                </Link>
+              </div>
+            </div>
           </div>
-        </form>
-      )}
+        ))}
 
       {/* Workspace Tab */}
       {activeTab === 'workspace' && (

@@ -92,6 +92,16 @@ export const pl: Record<TranslationKey, string> = {
   'auth.errNameMin': 'Imię i nazwisko musi mieć co najmniej 2 znaki.',
   'auth.welcomeBack': 'Witaj ponownie, {name}!',
   'auth.accountCreated': 'Konto zostało utworzone. Witamy w PulseOps!',
+  'auth.browseReadOnly': 'Przeglądaj w trybie tylko do odczytu',
+
+  // Guest read-only mode
+  'guest.badge': 'Gość · Tylko do odczytu',
+  'guest.name': 'Gość',
+  'guest.subtitle': 'Podgląd tylko do odczytu',
+  'guest.bannerMessage': 'Przeglądasz aplikację w trybie tylko do odczytu. Zaloguj się, aby tworzyć, edytować, komentować lub zarządzać danymi.',
+  'guest.signInToComment': 'Zaloguj się, aby dodawać komentarze do zadań.',
+  'guest.signInForProfile': 'Zaloguj się, aby przeglądać i edytować swój profil osobisty.',
+  'guest.signInForNotifications': 'Zaloguj się, aby zarządzać swoimi preferencjami powiadomień.',
 
   // Dashboard
   'dashboard.title': 'Pulpit operacyjny',

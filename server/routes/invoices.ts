@@ -5,7 +5,6 @@ import { nextInvoiceId, readDb, writeDb } from '../store.ts';
 import type { Invoice, InvoiceLineItem, InvoiceStatus } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const VALID_STATUSES: InvoiceStatus[] = ['draft', 'sent', 'paid', 'overdue'];
 
@@ -59,7 +58,7 @@ router.get('/', (req, res) => {
   res.json({ data: items });
 });
 
-router.post('/', requireRole('admin', 'manager'), (req, res) => {
+router.post('/', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const customer = String(req.body?.customer ?? '').trim();
   const orderId = String(req.body?.orderId ?? '').trim() || undefined;
   const issueDate = String(req.body?.issueDate ?? '').trim();
@@ -116,7 +115,7 @@ router.post('/', requireRole('admin', 'manager'), (req, res) => {
   res.status(201).json({ data: invoice });
 });
 
-router.patch('/:id', requireRole('admin', 'manager'), (req, res) => {
+router.patch('/:id', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const db = readDb();
   const index = db.invoices.findIndex((inv) => inv.id === req.params.id);
   if (index === -1) {
@@ -212,7 +211,7 @@ router.patch('/:id', requireRole('admin', 'manager'), (req, res) => {
   res.json({ data: updated });
 });
 
-router.delete('/:id', requireRole('admin', 'manager'), (req, res) => {
+router.delete('/:id', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const db = readDb();
   const index = db.invoices.findIndex((inv) => inv.id === req.params.id);
   if (index === -1) {

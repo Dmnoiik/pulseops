@@ -1,11 +1,9 @@
 import { Router } from 'express';
-import { requireAuth } from '../auth.ts';
 import { roundMoney } from '../seedData.ts';
 import { readDb } from '../store.ts';
 import type { OrderStatus } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const RANGE_DAYS: Record<string, number> = {
   '7d': 7,

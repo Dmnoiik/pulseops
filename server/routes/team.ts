@@ -4,7 +4,6 @@ import { nextUserId, readDb, writeDb } from '../store.ts';
 import type { User, UserRole } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const VALID_ROLES: UserRole[] = ['admin', 'manager', 'viewer'];
 const AVATAR_COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
@@ -14,7 +13,7 @@ router.get('/', (_req, res) => {
   res.json({ data: db.users.map(sanitizeUser) });
 });
 
-router.post('/invite', requireRole('admin'), (req, res) => {
+router.post('/invite', requireAuth, requireRole('admin'), (req, res) => {
   const name = String(req.body?.name ?? '').trim();
   const email = String(req.body?.email ?? '').trim();
   const role = String(req.body?.role ?? 'viewer') as UserRole;
@@ -62,7 +61,7 @@ router.post('/invite', requireRole('admin'), (req, res) => {
   res.status(201).json({ data: sanitizeUser(invitedUser) });
 });
 
-router.patch('/:id', requireRole('admin'), (req: AuthenticatedRequest, res) => {
+router.patch('/:id', requireAuth, requireRole('admin'), (req: AuthenticatedRequest, res) => {
   const db = readDb();
   const index = db.users.findIndex((u) => u.id === req.params.id);
   if (index === -1) {
@@ -101,7 +100,7 @@ router.patch('/:id', requireRole('admin'), (req: AuthenticatedRequest, res) => {
   res.json({ data: sanitizeUser(target) });
 });
 
-router.delete('/:id', requireRole('admin'), (req: AuthenticatedRequest, res) => {
+router.delete('/:id', requireAuth, requireRole('admin'), (req: AuthenticatedRequest, res) => {
   if (req.params.id === req.user!.id) {
     res.status(400).json({ error: 'You cannot remove your own account' });
     return;

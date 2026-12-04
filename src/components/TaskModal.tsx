@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MessageSquare, Send, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Lock, MessageSquare, Send, Trash2 } from 'lucide-react';
 import { Modal } from './Modal';
 import { api, type TaskInput } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +28,7 @@ export function TaskModal({
   onSaved,
   onDeleteRequest,
 }: TaskModalProps) {
-  const { canEdit } = useAuth();
+  const { isAuthenticated, canEdit } = useAuth();
   const { t, lang } = useI18n();
   const { showToast } = useToast();
 
@@ -340,24 +341,40 @@ export function TaskModal({
               )}
             </div>
 
-            <form onSubmit={handleAddComment} className="flex gap-2">
-              <input
-                type="text"
-                aria-label={t('tasks.commentPlaceholder')}
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={t('tasks.commentPlaceholder')}
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              <button
-                type="submit"
-                disabled={postingComment || !commentText.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-45"
-              >
-                <Send className="h-3.5 w-3.5" />
-                {t('tasks.addComment')}
-              </button>
-            </form>
+            {isAuthenticated ? (
+              <form onSubmit={handleAddComment} className="flex gap-2">
+                <input
+                  type="text"
+                  aria-label={t('tasks.commentPlaceholder')}
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={t('tasks.commentPlaceholder')}
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <button
+                  type="submit"
+                  disabled={postingComment || !commentText.trim()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-45"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {t('tasks.addComment')}
+                </button>
+              </form>
+            ) : (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                  {t('guest.signInToComment')}
+                </span>
+                <Link
+                  to="/login"
+                  onClick={onClose}
+                  className="shrink-0 font-semibold text-indigo-600 hover:text-indigo-500"
+                >
+                  {t('auth.signIn')}
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>

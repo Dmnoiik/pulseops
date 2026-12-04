@@ -4,7 +4,6 @@ import { nextTaskId, readDb, writeDb } from '../store.ts';
 import type { Priority, Task, TaskComment, TaskStatus } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const VALID_STATUSES: TaskStatus[] = ['backlog', 'in_progress', 'in_review', 'done'];
 const VALID_PRIORITIES: Priority[] = ['low', 'medium', 'high'];
@@ -36,7 +35,7 @@ router.get('/', (req, res) => {
   res.json({ data: items });
 });
 
-router.post('/', requireRole('admin', 'manager'), (req, res) => {
+router.post('/', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const title = String(req.body?.title ?? '').trim();
   const description = String(req.body?.description ?? '').trim();
   const status = String(req.body?.status ?? 'backlog') as TaskStatus;
@@ -85,7 +84,7 @@ router.post('/', requireRole('admin', 'manager'), (req, res) => {
   res.status(201).json({ data: task });
 });
 
-router.patch('/:id', requireRole('admin', 'manager'), (req, res) => {
+router.patch('/:id', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const db = readDb();
   const index = db.tasks.findIndex((t) => t.id === req.params.id);
   if (index === -1) {
@@ -152,7 +151,7 @@ router.patch('/:id', requireRole('admin', 'manager'), (req, res) => {
   res.json({ data: updated });
 });
 
-router.delete('/:id', requireRole('admin', 'manager'), (req, res) => {
+router.delete('/:id', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const db = readDb();
   const index = db.tasks.findIndex((t) => t.id === req.params.id);
   if (index === -1) {
@@ -165,7 +164,7 @@ router.delete('/:id', requireRole('admin', 'manager'), (req, res) => {
   res.json({ deleted: true, id: removed.id });
 });
 
-router.post('/:id/comments', (req: AuthenticatedRequest, res) => {
+router.post('/:id/comments', requireAuth, (req: AuthenticatedRequest, res) => {
   const text = String(req.body?.text ?? '').trim();
   if (!text) {
     res.status(400).json({ error: 'Comment text is required' });

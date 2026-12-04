@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Activity,
   FileText,
   KanbanSquare,
   LayoutDashboard,
+  Lock,
+  LogIn,
   LogOut,
   Menu,
   Settings,
@@ -33,7 +35,7 @@ const NAV_ITEMS: Array<{ to: string; key: TranslationKey; icon: typeof LayoutDas
 ];
 
 export function Layout({ children }: LayoutProps) {
-  const { user, workspace, logout } = useAuth();
+  const { user, workspace, isAuthenticated, logout } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -77,7 +79,7 @@ export function Layout({ children }: LayoutProps) {
         ))}
       </nav>
 
-      {user && (
+      {user ? (
         <div className="border-t border-slate-200 p-4">
           <div className="flex items-center gap-3">
             <div
@@ -90,6 +92,27 @@ export function Layout({ children }: LayoutProps) {
               <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
+          </div>
+        </div>
+      ) : (
+        <div className="border-t border-slate-200 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600">
+                <Lock className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">{t('guest.name')}</p>
+                <p className="truncate text-xs text-slate-500">{t('guest.subtitle')}</p>
+              </div>
+            </div>
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="shrink-0 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+            >
+              {t('auth.signIn')}
+            </Link>
           </div>
         </div>
       )}
@@ -146,25 +169,65 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
 
-            {user && (
-              <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:flex">
-                <span className="text-xs font-medium text-slate-700">{user.name}</span>
-                <RoleBadge role={user.role} />
-              </div>
-            )}
+            {user ? (
+              <>
+                <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:flex">
+                  <span className="text-xs font-medium text-slate-700">{user.name}</span>
+                  <RoleBadge role={user.role} />
+                </div>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t('nav.logout')}</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{t('nav.logout')}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="hidden items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 sm:flex">
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>{t('guest.badge')}</span>
+                </div>
+
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>{t('auth.signIn')}</span>
+                </Link>
+              </>
+            )}
           </div>
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {!isAuthenticated && (
+            <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <Lock className="h-4 w-4 shrink-0 text-amber-700" />
+                <span>{t('guest.bannerMessage')}</span>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  {t('auth.signIn')}
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100/70"
+                >
+                  {t('auth.signUp')}
+                </Link>
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

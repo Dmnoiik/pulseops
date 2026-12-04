@@ -125,7 +125,7 @@ export interface DashboardSummary {
 }
 
 export interface SettingsResponse {
-  profile: User;
-  notifications: NotificationPreferences;
+  profile: User | null;
+  notifications: NotificationPreferences | null;
   workspace: WorkspaceSettings;
 }

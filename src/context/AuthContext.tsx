@@ -45,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = getStoredToken();
     if (!token) {
       setUser(null);
+      await loadWorkspace();
       setIsLoading(false);
       return;
     }
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       setStoredToken(null);
       setUser(null);
+      await loadWorkspace();
     } finally {
       setIsLoading(false);
     }

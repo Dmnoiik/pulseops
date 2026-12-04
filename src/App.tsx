@@ -22,10 +22,9 @@ function FullScreenSpinner() {
   );
 }
 
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+function AppShellRoute({ children }: { children: ReactNode }) {
+  const { isLoading } = useAuth();
   if (isLoading) return <FullScreenSpinner />;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <Layout>{children}</Layout>;
 }
 
@@ -63,49 +62,49 @@ export function App() {
               <Route
                 path="/dashboard"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <DashboardPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
               <Route
                 path="/orders"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <OrdersPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
               <Route
                 path="/invoices"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <InvoicesPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
               <Route
                 path="/tasks"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <TasksPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
               <Route
                 path="/team"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <TeamPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
               <Route
                 path="/settings"
                 element={
-                  <ProtectedRoute>
+                  <AppShellRoute>
                     <SettingsPage />
-                  </ProtectedRoute>
+                  </AppShellRoute>
                 }
               />
 

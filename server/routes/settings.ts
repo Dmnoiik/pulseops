@@ -1,24 +1,23 @@
 import { Router } from 'express';
-import { requireAuth, requireRole, sanitizeUser, type AuthenticatedRequest } from '../auth.ts';
+import { optionalAuth, requireAuth, requireRole, sanitizeUser, type AuthenticatedRequest } from '../auth.ts';
 import { readDb, resetDb, writeDb } from '../store.ts';
 import type { CurrencyCode, LanguageCode } from '../types.ts';
 
 const router = Router();
-router.use(requireAuth);
 
 const VALID_CURRENCIES: CurrencyCode[] = ['USD', 'EUR', 'PLN'];
 const VALID_LANGUAGES: LanguageCode[] = ['en', 'pl'];
 
-router.get('/', (req: AuthenticatedRequest, res) => {
+router.get('/', optionalAuth, (req: AuthenticatedRequest, res) => {
   const db = readDb();
   res.json({
-    profile: sanitizeUser(req.user!),
-    notifications: req.user!.notifications,
+    profile: req.user ? sanitizeUser(req.user) : null,
+    notifications: req.user ? req.user.notifications : null,
     workspace: db.settings,
   });
 });
 
-router.patch('/profile', (req: AuthenticatedRequest, res) => {
+router.patch('/profile', requireAuth, (req: AuthenticatedRequest, res) => {
   const name = String(req.body?.name ?? '').trim();
   const email = String(req.body?.email ?? '').trim().toLowerCase();
   const jobTitle = String(req.body?.jobTitle ?? '').trim();
@@ -55,7 +54,7 @@ router.patch('/profile', (req: AuthenticatedRequest, res) => {
   res.json({ user: sanitizeUser(user) });
 });
 
-router.patch('/notifications', (req: AuthenticatedRequest, res) => {
+router.patch('/notifications', requireAuth, (req: AuthenticatedRequest, res) => {
   const db = readDb();
   const user = db.users.find((u) => u.id === req.user!.id);
   if (!user) {
@@ -74,7 +73,7 @@ router.patch('/notifications', (req: AuthenticatedRequest, res) => {
   res.json({ notifications: user.notifications, user: sanitizeUser(user) });
 });
 
-router.patch('/workspace', (req, res) => {
+router.patch('/workspace', requireAuth, (req, res) => {
   const db = readDb();
   const next = { ...db.settings };
 
@@ -123,7 +122,7 @@ router.patch('/workspace', (req, res) => {
   res.json({ workspace: next });
 });
 
-router.post('/reset', requireRole('admin'), (req: AuthenticatedRequest, res) => {
+router.post('/reset', requireAuth, requireRole('admin'), (req: AuthenticatedRequest, res) => {
   const currentDb = readDb();
   const preservedSessions = req.token
     ? currentDb.sessions.filter((s) => s.token === req.token)

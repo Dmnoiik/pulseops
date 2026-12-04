@@ -40,7 +40,7 @@ export function OrdersTable({
   showCreateButton = true,
   externalRefreshKey = 0,
 }: OrdersTableProps) {
-  const { canEdit, workspace } = useAuth();
+  const { isAuthenticated, canEdit, workspace } = useAuth();
   const { t, lang } = useI18n();
   const { showToast } = useToast();
 
@@ -404,11 +404,11 @@ export function OrdersTable({
                       <select
                         aria-label={`${t('orders.col.status')} ${order.id}`}
                         value={order.status}
-                        disabled={updatingStatusId === order.id}
+                        disabled={!isAuthenticated || updatingStatusId === order.id}
                         onChange={(e) =>
                           void handleInlineStatusChange(order, e.target.value as OrderStatus)
                         }
-                        className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50"
+                        className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-70"
                       >
                         <option value="pending">{t('orderStatus.pending')}</option>
                         <option value="in_progress">{t('orderStatus.in_progress')}</option>

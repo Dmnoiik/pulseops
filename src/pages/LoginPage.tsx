@@ -113,6 +113,12 @@ export function LoginPage() {
             {t('auth.signUp')}
           </Link>
         </p>
+
+        <p className="mt-3 text-center text-xs text-slate-500">
+          <Link to="/dashboard" className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-indigo-600">
+            {t('auth.browseReadOnly')}
+          </Link>
+        </p>
       </div>
 
       <p className="pb-2 text-center text-xs text-slate-400">

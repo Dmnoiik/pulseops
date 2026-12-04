@@ -40,6 +40,25 @@ export function extractBearerToken(req: Request): string | null {
   return token || null;
 }
 
+export function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
+  const token = extractBearerToken(req);
+  if (!token) {
+    next();
+    return;
+  }
+
+  const db = readDb();
+  const session = db.sessions.find((s) => s.token === token);
+  if (session) {
+    const user = db.users.find((u) => u.id === session.userId);
+    if (user) {
+      req.user = user;
+      req.token = token;
+    }
+  }
+  next();
+}
+
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   const token = extractBearerToken(req);
   if (!token) {
