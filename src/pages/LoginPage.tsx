@@ -1,16 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, ArrowRight, KeyRound } from 'lucide-react';
+import { Activity, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { useToast } from '../context/ToastContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
-
-const DEMO_USERS = [
-  { roleKey: 'role.admin' as const, email: 'admin@pulseops.io', password: 'Admin123!' },
-  { roleKey: 'role.manager' as const, email: 'manager@pulseops.io', password: 'Manager123!' },
-  { roleKey: 'role.viewer' as const, email: 'viewer@pulseops.io', password: 'Viewer123!' },
-];
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -83,7 +77,7 @@ export function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@pulseops.io"
+              placeholder="name@company.io"
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
@@ -112,31 +106,6 @@ export function LoginPage() {
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
-
-        {/* Quick Demo Fill */}
-        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-            <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
-            <span>{t('auth.demoAccounts')}</span>
-          </div>
-          <p className="mt-1 text-xs text-slate-500">{t('auth.demoHint')}</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {DEMO_USERS.map((demo) => (
-              <button
-                key={demo.email}
-                type="button"
-                onClick={() => {
-                  setEmail(demo.email);
-                  setPassword(demo.password);
-                  setError('');
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-              >
-                {t(demo.roleKey)}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           {t('auth.noAccount')}{' '}
